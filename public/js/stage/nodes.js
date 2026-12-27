@@ -30,6 +30,8 @@ export class Node {
 	frameOfParent = 0;
 	/** Les images ne déplacent plus ce qu'un programme a déplacé. */
 	isMovedByProgram = false;
+	/** Tenu par motion.js. */
+	pose = null;
 	#matrix = IDENTITY;
 	#colors = SAME_COLORS;
 	#turn = null;
@@ -153,6 +155,11 @@ export class Node {
 			this.#matrix = [a, b, c, d, x, y];
 			this.#move();
 		}
+	}
+
+	/** Le temps d'un dessin : pour tous les autres, le nœud n'a pas bougé. */
+	showAt(matrix) {
+		this.#matrix = matrix;
 	}
 
 	/** Taille et angles des axes, gardés car une taille nulle perdrait l'angle. */

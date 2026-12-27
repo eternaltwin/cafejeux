@@ -105,6 +105,7 @@ export async function watch(req, res) {
 		duel,
 		game,
 		players,
+		smooth: req.player.smoothGames,
 		experiences: { 1: await experienceIn(players[1].id, game.id), 2: await experienceIn(players[2].id, game.id) },
 		recording: {
 			id: duel.id, game: game.id, file: game.slug, names: [players[1].displayName, players[2].displayName], options: duel.options,

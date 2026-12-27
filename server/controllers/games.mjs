@@ -77,6 +77,7 @@ export async function local(req, res) {
 			players: [player?.displayName ?? 'Joueur 1', 'Joueur 2'],
 			options: game.options.map(option => !player?.disabledOptions.includes(option.key)),
 			sound: player?.soundEnabled ?? true,
+			isSmooth: player?.smoothGames ?? true,
 		})),
 	});
 }

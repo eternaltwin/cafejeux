@@ -4,7 +4,7 @@
   {% import 'macros.html.twig' as ui %}
   <h1><strong>Bar :</strong> {{ game.name }}</h1>
   {# js/duel/watch.js remplit cette page. La partie est vue par le second joueur, à gauche. #}
-  <duel-recording class="game observer" data-recording="{{ recording|json_encode }}">
+  <duel-recording class="game observer" data-smooth="{{ smooth ? 1 : 0 }}" data-recording="{{ recording|json_encode }}">
     {{ ui.sizes() }}
     <div id="backButton">
       <a class="button b_back" {{ ui.to('game/observe') }}>Matchs en cours</a>

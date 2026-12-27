@@ -5,7 +5,7 @@ import { HttpError } from '../core/http.mjs';
 import { chooseDrink, countDays, drinkOfDay } from '../game/drinks.mjs';
 import { releasedGames } from '../game/games.mjs';
 import { offerLetter } from '../game/messages.mjs';
-import { isAvatar, saveAvatar, saveDisabledOptions, saveFriendlyObservable, saveProfile, saveSound, sponsoredBy } from '../game/players.mjs';
+import { isAvatar, saveAvatar, saveDisabledOptions, saveFriendlyObservable, saveProfile, saveSmoothGames, saveSound, sponsoredBy } from '../game/players.mjs';
 import { drinksOf, gameOptionsOf } from '../game/shop.mjs';
 
 const OLDEST_BIRTHDAY = 1900;
@@ -64,6 +64,10 @@ export async function changeProfile(req, res) {
 }
 export async function changeFriendlyObservable(req, res) {
 	await saveFriendlyObservable(req.player.id, !req.player.friendlyObservable);
+	res.load(`user/${req.player.number}`);
+}
+export async function changeSmoothGames(req, res) {
+	await saveSmoothGames(req.player.id, !req.player.smoothGames);
 	res.load(`user/${req.player.number}`);
 }
 

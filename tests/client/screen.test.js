@@ -207,3 +207,52 @@ test("une erreur dans une image n'arrête pas le jeu", () => {
 
 	assert.deepEqual(times, [0, 20, 20]);
 });
+
+/** Images dessinées en une seconde sur un écran de cette fréquence. */
+function countImages(frequency, cost, isSmooth = true) {
+	openPage({ left: 0, top: 0, width: 300, height: 300 });
+	let time = 0;
+	let images = 0;
+	const now = mock.method(performance, 'now', () => time);
+	const stage = {
+		width: 300,
+		height: 300,
+		period: 25,
+		isSmooth,
+		pointer: {},
+		keyboard: {},
+		advance() {},
+		render() {
+			images++;
+			time += cost;
+		},
+	};
+	new Screen(stage, { replaceChildren() {} });
+	for (let image = 0; image < frequency; image++) {
+		draw((image * 1000) / frequency);
+	}
+	now.mock.restore();
+	return { images, isSmooth: stage.isSmooth };
+}
+
+test("un jeu fluide suit l'écran, tant que l'ordinateur le peut", () => {
+	assert.deepEqual(countImages(60, 1), { images: 60, isSmooth: true });
+	assert.deepEqual(countImages(144, 1), { images: 144, isSmooth: true });
+	assert.deepEqual(countImages(240, 1), { images: 120, isSmooth: true }, 'une image sur deux suffit');
+	assert.deepEqual(countImages(144, 5), { images: 72, isSmooth: true }, 'la moitié du temps reste à la page');
+	assert.equal(countImages(120, 12).isSmooth, true, 'pas encore assez de dessins');
+	assert.equal(countImages(240, 12, false).images, 240, 'réglage désactivé');
+});
+
+test('un ordinateur trop lent revient aux images du jeu', () => {
+	openPage({ left: 0, top: 0, width: 300, height: 300 });
+	let time = 0;
+	const now = mock.method(performance, 'now', () => time);
+	const stage = { width: 300, height: 300, period: 25, isSmooth: true, pointer: {}, keyboard: {}, advance() {}, render: () => (time += 12) };
+	new Screen(stage, { replaceChildren() {} });
+	for (let image = 0; image < 130; image++) {
+		draw(image * 16);
+	}
+	now.mock.restore();
+	assert.equal(stage.isSmooth, false);
+});

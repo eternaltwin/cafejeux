@@ -141,6 +141,7 @@ Motion Twin les a écrits, sauf :
 | `library.js`, `drawings.js`, `bitmaps.js` | lecture de `public/animations/` |
 | `nodes.js`, `texts.js` | arbre de ce qui est sur la scène |
 | `renderer.js`, `filters.js`, `effects.js` | dessin de cet arbre |
+| `motion.js` | mouvements fluides : ce qui bouge glisse entre deux images du jeu |
 | `looks.js`, `spares.js` | travail évité : images identiques, canvas réutilisés |
 | `language.js` | différences entre le langage de Flash 8 et JavaScript |
 | `types.js`, `faces.js`, `input.js`, `xml.js` | objets connus des programmes : `MovieClip`, `Key`, `BitmapData`… |
@@ -151,6 +152,10 @@ Motion Twin les a écrits, sauf :
 - Un programme sans fin bloquerait la page, et l'adversaire pourrait le provoquer. Chaque boucle convertie
   appelle donc `turn()`, et `Stage` arrête un programme qui tourne depuis 8 secondes, comme le faisait Flash.
 - Une scène n'est redessinée que si son image change : un nœud appelle alors `touch()`.
+- Les jeux d'origine jouent 40 images par seconde. Quand le réglage du profil le demande (`smooth_games`), `Stage` montre
+  entre deux images ce qui bouge à une place intermédiaire, avec une image de retard. Seul le dessin change : les
+  programmes, la souris et le juge voient les vraies places. Un nœud déplacé d'un coup ne glisse pas, et l'intérieur d'un
+  nœud avec des filtres non plus, car il serait à refaire à chaque image de l'écran.
 - Le canvas a toujours un nombre entier de pixels par pixel de la scène, et le navigateur l'adapte à l'écran. Entre les
   deux, des lignes se verraient entre deux images côte à côte.
 - `server/templates/modules.html.twig` liste les modules, pour que le navigateur les demande tous d'un coup. Un test vérifie la

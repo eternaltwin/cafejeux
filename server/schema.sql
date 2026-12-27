@@ -358,3 +358,6 @@ ALTER TABLE forum_post ADD COLUMN IF NOT EXISTS etwin_id VARCHAR(36) UNIQUE;
 ALTER TABLE forum_post ADD COLUMN IF NOT EXISTS etwin_revision VARCHAR(36);
 ALTER TABLE forum_post ADD COLUMN IF NOT EXISTS author_name VARCHAR(64) NOT NULL DEFAULT '';
 ALTER TABLE forum_post ALTER COLUMN author_id DROP NOT NULL;
+
+-- Images ajoutées entre celles des jeux d'origine (public/js/stage/motion.js).
+ALTER TABLE player ADD COLUMN IF NOT EXISTS smooth_games BOOLEAN NOT NULL DEFAULT true;

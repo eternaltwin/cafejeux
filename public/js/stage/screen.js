@@ -8,6 +8,8 @@ const SPARE = 1.2;
 /** Un grand dessin perd des pixels quand il prend le plus souvent plus de millisecondes que cela. */
 const DRAWING_MS = 8;
 const WATCHED_IMAGES = 60;
+/** Au-delà de 180 images par seconde, l'œil ne voit plus de différence. */
+const SHORTEST_MS = 5.5;
 const LEFT = 0;
 /** Bouton gauche, parmi ceux qui sont enfoncés. */
 const LEFT_DOWN = 1;
@@ -36,6 +38,8 @@ export class Screen {
 	#canvas;
 	#frame = 0;
 	#last = null;
+	#drawnAt = -Infinity;
+	#cost = 0;
 	#isSeen = true;
 	#sight = new IntersectionObserver(entries => {
 		this.#isSeen = entries.at(-1).isIntersecting;
@@ -80,7 +84,10 @@ export class Screen {
 		const elapsed = time - (this.#last ?? time);
 		this.#last = time;
 		this.#stage.advance(elapsed);
-		if (this.#isSeen) {
+		// Un jeu fluide laisse au moins la moitié du temps au reste de la page.
+		const isEarly = this.#stage.isSmooth && time - this.#drawnAt < Math.max(SHORTEST_MS, Math.min(this.#stage.period, 2 * this.#cost));
+		if (this.#isSeen && !isEarly) {
+			this.#drawnAt = time;
 			this.#draw();
 		}
 	}
@@ -94,8 +101,9 @@ export class Screen {
 			Object.assign(this.#canvas, { width, height });
 		}
 		this.#stage.render(this.#canvas, [density, 0, 0]);
-		if (density > MAX_DENSITY) {
-			this.#watch(density, performance.now() - start);
+		this.#cost = performance.now() - start;
+		if (density > MAX_DENSITY || this.#stage.isSmooth) {
+			this.#watch(density, this.#cost);
 		}
 		const { cursor } = this.#stage.pointer;
 		if (this.#canvas.style.cursor !== cursor) {
@@ -104,8 +112,8 @@ export class Screen {
 	}
 
 	/**
-	 * Certains jeux redessinent tout à chaque image : une image plus nette ne vaut pas un jeu lent ni un ordinateur
-	 * bruyant.
+	 * Certains jeux redessinent tout à chaque image : une image plus nette ou plus fluide ne vaut pas un jeu lent ni un
+	 * ordinateur bruyant.
 	 */
 	#watch(density, ms) {
 		this.#watched.images++;
@@ -113,7 +121,11 @@ export class Screen {
 		this.#watched.slow += ms > DRAWING_MS ? 1 : 0;
 		if (this.#watched.images === WATCHED_IMAGES) {
 			if (this.#watched.slow > WATCHED_IMAGES / 2) {
-				this.#most = density - 1;
+				if (density > MAX_DENSITY) {
+					this.#most = density - 1;
+				} else {
+					this.#stage.isSmooth = false;
+				}
 			}
 			this.#watched = { images: 0, slow: 0 };
 		}

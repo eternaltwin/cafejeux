@@ -28,6 +28,7 @@ class GameElement extends HTMLElement {
 			cover.remove();
 		};
 		this.#client = new GameClient(this.settings, files, { host: { store: host.store, started } });
+		this.#client.stage.isSmooth = this.settings.isSmooth;
 		this.#screen = new Screen(this.#client.stage, place);
 	}
 
@@ -64,7 +65,7 @@ export async function loadFiles(file) {
 	return { game, endScreen };
 }
 
-/** @param {object} settings ceux de GameClient, et `file`, le nom du fichier d'origine */
+/** @param {object} settings ceux de GameClient, `file`, le nom du fichier d'origine, et `isSmooth` : voir Stage */
 export function createClient(settings) {
 	return Object.assign(document.createElement('game-client'), { settings });
 }

@@ -83,6 +83,19 @@ test('les options décochées et le son arrivent au jeu', async () => {
 	await site.act('Alice', 'user/sound?v=1');
 	includes(await local(1), '"sound":true');
 });
+test('le profil règle les mouvements fluides', async () => {
+	includes((await site.guest().get('local/1')), '"isSmooth":true');
+	const pages = async () => [
+		await site.visit('Alice', 'user/1'), await site.visit('Alice', 'game/1'), (await site.call('Alice', 'GET', 'local/1')).text,
+	];
+	const [on, off] = [['Activés', 'data-smooth="1"', '"isSmooth":true'], ['Désactivés', 'data-smooth="0"', '"isSmooth":false']];
+	(await pages()).forEach((page, i) => includes(page, on[i]));
+	assert.equal(await site.act('Alice', 'user/changeSmoothGames'), '<load>user/1</load>');
+	(await pages()).forEach((page, i) => includes(page, off[i]));
+	excludes(await site.visit('Bob', 'user/1'), 'changeSmoothGames', "la fiche d'un autre joueur");
+	await site.act('Alice', 'user/changeSmoothGames');
+	(await pages()).forEach((page, i) => includes(page, on[i]));
+});
 test("les pages d'un jeu ne citent que des fichiers qui existent", async () => {
 	let html = '';
 	for (const page of ['/', 'user/drink', 'static/present', 'static/present2']) html += await site.visit('Alice', page);

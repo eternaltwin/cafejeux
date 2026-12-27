@@ -4,6 +4,7 @@ import { isSameList } from './geometry.js';
 import { Keyboard, Pointer } from './input.js';
 import { createLanguage } from './language.js';
 import { readLook } from './looks.js';
+import { Motion } from './motion.js';
 import { ButtonNode, Clip } from './nodes.js';
 import { Surface } from './renderer.js';
 import { Font, TextNode } from './texts.js';
@@ -20,6 +21,8 @@ const MAX_RUN = 8000;
  */
 export class Stage {
 	time = 0;
+	/** Ce qui bouge glisse d'une image à la suivante. */
+	isSmooth = false;
 	/** Le plus récent en dernier. */
 	clips = new Set();
 	/** Nœuds qui limitent ce qu'on voit d'un autre : voir Node.setMask(). */
@@ -40,6 +43,7 @@ export class Stage {
 	#scripts = new Map();
 	#drawn = null;
 	#backdrop = new Backdrop();
+	#motion = new Motion();
 
 	/**
 	 * @param {object} options
@@ -86,7 +90,13 @@ export class Stage {
 				this.#ring(timer);
 			} else {
 				this.#nextFrame += this.period;
+				if (this.isSmooth) {
+					this.#motion.note(this.root);
+				}
 				this.#playFrame();
+				if (this.isSmooth) {
+					this.#motion.note(this.root);
+				}
 			}
 		}
 		this.time = end;
@@ -335,18 +345,31 @@ export class Stage {
 		const { version } = this.root;
 		const place = [canvas, canvas.width, canvas.height, scale, x, y];
 		const last = this.#drawn !== null && isSameList(this.#drawn.place, place) ? this.#drawn : null;
-		if (last?.version === version) {
+		if (!this.isSmooth) {
+			this.#motion.forget();
+		}
+		const isMoving = !this.#motion.isEmpty;
+		const isSettled = !isMoving && last !== null && !last.isMoving;
+		if (isSettled && last.version === version) {
 			return false;
 		}
-		const look = readLook(this.root);
-		this.#drawn = { place, version, look };
-		if (last !== null && isSameList(last.look, look)) {
+		const look = isMoving ? null : readLook(this.root);
+		const frame = this.#nextFrame;
+		this.#drawn = { place, version, look, isMoving, frame };
+		if (isSettled && isSameList(last.look, look)) {
 			return false;
 		}
 		const context = canvas.getContext('2d');
 		context.setTransform(1, 0, 0, 1, 0, 0);
 		context.clearRect(0, 0, canvas.width, canvas.height);
-		this.#backdrop.draw(new Surface(canvas, [scale / 20, 0, 0, scale / 20, x, y]), this.root, place);
+		const surface = new Surface(canvas, [scale / 20, 0, 0, scale / 20, x, y]);
+		const isNew = !this.isSmooth || last?.frame !== frame;
+		const draw = () => this.#backdrop.draw(surface, this.root, place, this.#motion, isNew);
+		if (isMoving) {
+			this.#motion.show(Math.min(1, 1 - (frame - this.time) / this.period), scale, draw);
+		} else {
+			draw();
+		}
 		return true;
 	}
 }

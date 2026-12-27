@@ -117,6 +117,7 @@ export function createRouter() {
 	ready.form('/user/options', player.options, player.changeOptions);
 	ready.form('/user/modifInfos', player.profileForm, player.changeProfile, requireVoice);
 	ready.post('/user/changeFriendlyObservable', player.changeFriendlyObservable);
+	ready.post('/user/changeSmoothGames', player.changeSmoothGames);
 	for (const name of ['sponsor', 'sponsorList', 'sponsorWeb']) ready.get(`/user/${name}`, player.sponsor(name));
 	ready.post('/user/tkFurniture', profile.takeFurniture);
 	ready.get('/user/tipContact', contacts.tip);

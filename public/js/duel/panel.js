@@ -19,7 +19,7 @@ export class GamePanel {
 	}
 
 	showClient(settings) {
-		this.#client = createClient(settings);
+		this.#client = createClient({ ...settings, isSmooth: this.#root.dataset.smooth === '1' });
 		this.#client.className = 'swf';
 		this.fill('#gameZone', 'client');
 		this.find('.gameClient').append(this.#client);

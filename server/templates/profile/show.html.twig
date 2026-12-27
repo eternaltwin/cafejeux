@@ -58,6 +58,12 @@
             <span {{ ui.htmlTip(tip) }}>{{ player.friendlyObservable ? 'Observables' : 'Privés' }}</span>
             [ <a {{ ui.does('user/changeFriendlyObservable') }}>Modifier</a> ]
           </li>
+          {% set tip %}{{ player.smoothGames ? "Les jeux affichent plus d'images que ceux d'origine : ce qui bouge glisse au lieu d'avancer par à-coups. Cliquez sur Modifier si votre ordinateur chauffe ou ralentit." : "Les jeux affichent les mêmes images que ceux d'origine. Cliquez sur Modifier pour rendre les mouvements plus fluides." }}{% endset %}
+          <li>
+            <strong>Mouvements fluides</strong> :
+            <span {{ ui.htmlTip(tip) }}>{{ player.smoothGames ? 'Activés' : 'Désactivés' }}</span>
+            [ <a {{ ui.does('user/changeSmoothGames') }}>Modifier</a> ]
+          </li>
         {% endif %}
       </ul>
       <div class="clear"></div>

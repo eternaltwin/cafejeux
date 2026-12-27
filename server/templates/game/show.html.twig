@@ -13,7 +13,7 @@
     {% endif %}
     <h1><strong>Bar :</strong> {{ game.name }}</h1>
     {# js/duel/ remplit cette page pendant une partie. Les ids et les classes sont ceux d'origine. #}
-    <duel-table class="game" data-game="{{ game.id }}" data-file="{{ game.slug }}" data-options="{{ options|json_encode }}" data-robot-delay="{{ delay }}"{% if game.hint %} data-hint="{{ game.hint }}"{% endif %}{% if expected %} data-expected="1"{% endif %}>
+    <duel-table class="game" data-game="{{ game.id }}" data-file="{{ game.slug }}" data-options="{{ options|json_encode }}" data-smooth="{{ player.smoothGames ? 1 : 0 }}" data-robot-delay="{{ delay }}"{% if game.hint %} data-hint="{{ game.hint }}"{% endif %}{% if expected %} data-expected="1"{% endif %}>
       {{ ui.sizes() }}
       <div id="backButton"><a class="button b_back" {{ ui.to('game') }}>Choisir un autre jeu</a></div>
       <table>

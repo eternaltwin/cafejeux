@@ -27,9 +27,9 @@ class LocalPage {
 		};
 		this.#showSoundState();
 
-		const { id, file, options } = config;
+		const { id, file, options, isSmooth } = config;
 		const bridge = new Bridge(this);
-		const settings = { bridge, game: id, file, options, names: this.names };
+		const settings = { bridge, game: id, file, options, isSmooth, names: this.names };
 		this.#clients = [1, 2].map(player => createClient({ ...settings, player }));
 		byId('game').replaceChildren(...this.#clients);
 	}

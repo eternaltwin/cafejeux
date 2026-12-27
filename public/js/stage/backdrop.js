@@ -18,8 +18,12 @@ export class Backdrop {
 	/** Nombre de nœuds déjà dessinés sur le fond. */
 	#count = 0;
 
-	/** @param {Array} place tout ce qui, hors de la scène, change l'image */
-	draw(surface, root, place) {
+	/**
+	 * @param {Array} place tout ce qui, hors de la scène, change l'image
+	 * @param {Motion} motion ce qui y glisse
+	 * @param {boolean} isNew faux si le jeu n'a rien joué depuis le dernier dessin
+	 */
+	draw(surface, root, place, motion, isNew) {
 		if (!isPlain(root)) {
 			surface.draw(root);
 			return;
@@ -33,7 +37,7 @@ export class Backdrop {
 			this.#states = [];
 			this.#forget();
 		}
-		const still = this.#countStill(group);
+		const still = this.#countStill(group, motion, isNew);
 		if (still > this.#count) {
 			this.#surface ??= this.#create(surface);
 			this.#surface.drawChildren(group, this.#count, still);
@@ -55,11 +59,12 @@ export class Backdrop {
 		this.#count = 0;
 	}
 
-	#countStill({ children, stage }) {
+	#countStill({ children, stage }, motion, isNew) {
 		this.#states = children.map((node, i) => {
 			const last = this.#states[i];
 			const look = readState(node);
-			return { look, images: last !== undefined && isSameList(last.look, look) ? last.images + 1 : 0 };
+			const isStill = last !== undefined && isSameList(last.look, look) && !motion.isMoving(node);
+			return { look, images: isStill ? last.images + (isNew ? 1 : 0) : 0 };
 		});
 		const moving = this.#states.findIndex(({ images }, i) => images < STILL || isTied(children[i], stage));
 		const still = moving === -1 ? children.length : moving;

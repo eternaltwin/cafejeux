@@ -75,6 +75,7 @@ export function recordSignIn(id, name, sponsorNumber = null) {
 const save = column => (id, value) => db.run(`UPDATE player SET ${column} = :value WHERE id = :id`, { id, value });
 export const saveSound = save('sound_enabled');
 export const saveFriendlyObservable = save('friendly_observable');
+export const saveSmoothGames = save('smooth_games');
 export const saveContactsOnly = save('contacts_only');
 export const markSeen = save('seen_at');
 /** 0 pour lui rendre la parole. */
